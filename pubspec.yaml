@@ -30,10 +30,12 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+    
 
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
+  flutter_svg: ^2.0.10
 
 dev_dependencies:
   flutter_test:
@@ -62,6 +64,23 @@ flutter:
     - images/img1.png
     - images/img2.png
     - images/img3.png
+    - images/map.jpg
+    - images/icons/home.svg
+    - images/icons/settings.svg
+    - images/icons/statistic.svg
+    - images/icons/wallet.svg
+    - images/icons/sim.svg
+    - images/icons/wifi.svg
+    - images/icons/dollar.svg
+    - images/icons/sent.svg
+    - images/icons/receive.svg
+    - images/icons/topup.svg
+    - images/icons/korzina.svg
+    - images/icons/spotify.svg
+    - images/icons/apple.svg
+    - images/icons/master.svg
+    - images/icons/transfer.svg
+    
   #   - images/a_dot_ham.jpeg
 
   # An image asset can refer to one or more resolution-specific "variants", see

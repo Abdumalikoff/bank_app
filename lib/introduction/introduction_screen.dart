@@ -2,12 +2,19 @@ import 'package:bank_app/theme/nav_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:bank_app/login/login_screen.dart';
 
-/// ✅ 1) Это твой экран-интро: 3 страницы (фото + 2 текста), точки под фото, снизу кнопка.
-/// МЕХАНИЗМ:
-/// - PageController управляет PageView (какая страница показана)
-/// - _currentPageIndex хранит “где мы сейчас” (для точек и текста кнопки)
-/// - onPageChanged обновляет _currentPageIndex
-/// - кнопка снизу делает nextPage() или “finish”
+/// ✅ 1) Это твой экран-интро (onboarding):
+/// - сверху/по центру: картинка
+/// - под картинкой: точки-индикаторы текущей страницы
+/// - ниже: заголовок и подзаголовок
+/// - снизу экрана: кнопка "Next"/"Start"
+///
+/// ЛОГИКА:
+/// - PageController управляет PageView (какая страница показана сейчас)
+/// - _currentPageIndex хранит индекс текущей страницы
+/// - onPageChanged обновляет _currentPageIndex при свайпе
+/// - нижняя кнопка:
+///     если мы НЕ на последней странице -> листаем дальше
+///     если МЫ на последней -> идём на экран логина
 class IntroductionScreen extends StatefulWidget {
   const IntroductionScreen({super.key});
 
@@ -16,10 +23,18 @@ class IntroductionScreen extends StatefulWidget {
 }
 
 class _IntroductionScreenState extends State<IntroductionScreen> {
+  // Контроллер для PageView: через него мы программно листаем страницы
+  // (nextPage, animateToPage и т.п.).
   late final PageController _pageController;
+
+  // Индекс текущей страницы (0, 1, 2 ...).
+  // Нужен, чтобы:
+  // - подсветить нужную точку
+  // - понять, что написать на кнопке (Next / Start)
   int _currentPageIndex = 0;
 
-  // ✅ тут меняешь количество страниц
+  // ✅ Список "моделек" для каждой страницы.
+  // Если захочешь добавить/убрать страницу — просто меняй этот список.
   final List<_IntroData> _pages = const [
     _IntroData(
       imageAsset: 'images/img1.png',
@@ -40,41 +55,49 @@ class _IntroductionScreenState extends State<IntroductionScreen> {
     ),
   ];
 
+  // Последний индекс (например, если 3 страницы, то _lastIndex = 2).
   int get _lastIndex => _pages.length - 1;
 
   @override
   void initState() {
     super.initState();
+    // Создаём контроллер, когда виджет впервые появляется.
     _pageController = PageController(); // ✅ контроллер листалки
   }
 
   @override
   void dispose() {
+    // Очищаем контроллер, когда виджет уничтожается (чтобы не было утечек памяти).
     _pageController.dispose(); // ✅ обязательно
     super.dispose();
   }
 
-  // ✅ вызывается, когда пользователь свайпнул
+  // ✅ Вызывается, когда пользователь свайпнул страницу вручную.
   void _handlePageChanged(int index) {
+    // setState говорит Flutter: "состояние изменилось, перерисуй UI".
     setState(
       () => _currentPageIndex = index,
     ); // ✅ обновили индекс -> обновятся точки/кнопка
   }
 
-  // ✅ кнопка снизу: если не последняя страница -> листаем, иначе -> завершаем
+  // ✅ Обработчик нажатия на нижнюю кнопку.
+  // Если мы ещё не на последней странице — листаем вперёд.
+  // Если уже на последней — переходим на экран логина.
   void _onBottomButton() {
     if (_currentPageIndex < _lastIndex) {
+      // Листаем страницу вперёд с анимацией.
       _pageController.nextPage(
         duration: const Duration(milliseconds: 350),
         curve: Curves.easeOut,
       );
     } else {
-      // TODO: тут твой переход дальше
+      // Тут логический "конец онбординга" — идём на login.
+      // clearStackTo очищает все предыдущие экраны, чтобы нельзя было вернуться назад свайпом.
       context.clearStackTo(const LoginScreenWidget(), anim: NavAnim.fade);
     }
   }
 
-  // ✅ если захочешь клик по точке (не обязательно) — можно прыгать на страницу
+  // Дополнительный метод: прыжок на страницу по индексу (используем для клика по точкам).
   void _jumpTo(int index) {
     _pageController.animateToPage(
       index,
@@ -85,6 +108,8 @@ class _IntroductionScreenState extends State<IntroductionScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Берём "модельку" текущей страницы по индексу,
+    // чтобы не писать _pages[_currentPageIndex] везде по коду ниже.
     final page = _pages[_currentPageIndex];
 
     return Scaffold(
@@ -94,13 +119,19 @@ class _IntroductionScreenState extends State<IntroductionScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
         child: SafeArea(
           child: Column(
+            // Вся вертикальная разметка экрана:
+            // - сверху: PageView (растягиваем на всё доступное пространство)
+            // - снизу: фиксированная кнопка.
             children: [
               // ✅ 2) PageView занимает почти весь экран
               Expanded(
                 child: PageView.builder(
                   controller: _pageController,
+                  // Сколько всего страниц отображать.
                   itemCount: _pages.length,
+                  // Когда пользователь долистал до другой страницы — обновляем индекс.
                   onPageChanged: _handlePageChanged,
+                  // Строим содержимое каждой страницы по index.
                   itemBuilder: (context, index) {
                     final data = _pages[index];
 
@@ -110,8 +141,8 @@ class _IntroductionScreenState extends State<IntroductionScreen> {
                         children: [
                           const SizedBox(height: 50),
 
-                          // ✅ Фото
-                          // (можно Image.asset / Image.network — как нужно)
+                          // ✅ Блок с картинкой.
+                          // Можно заменить на любую другую картинку/виджет.
                           Image.asset(
                             data.imageAsset,
                             height: 260,
@@ -120,11 +151,11 @@ class _IntroductionScreenState extends State<IntroductionScreen> {
 
                           const SizedBox(height: 40),
 
-                          // ✅ Точки ПОД фото (как ты хотел)
+                          // ✅ Точки ПОД фото (индикатор текущей страницы).
                           _DotsIndicator(
                             count: _pages.length,
                             index: _currentPageIndex,
-                            // можно включить клики по точкам:
+                            // можно включить клики по точкам (мы передаём _jumpTo).
                             onDotTap: _jumpTo,
                           ),
 
@@ -165,6 +196,7 @@ class _IntroductionScreenState extends State<IntroductionScreen> {
                   width: double.infinity,
                   height: 48,
                   child: ElevatedButton(
+                    // Нажимаем — вызываем нашу логику из _onBottomButton().
                     onPressed: _onBottomButton,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF0066FF),
@@ -174,8 +206,12 @@ class _IntroductionScreenState extends State<IntroductionScreen> {
                       ),
                     ),
                     child: Text(
-                      _currentPageIndex == _lastIndex ? 'Старт' : 'Далее',
-                      style: const TextStyle(fontWeight: FontWeight.w700),
+                      // Если это последняя страница — пишем "Start", иначе "Next".
+                      _currentPageIndex == _lastIndex ? 'Start' : 'Next',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 18,
+                      ),
                     ),
                   ),
                 ),
@@ -188,10 +224,17 @@ class _IntroductionScreenState extends State<IntroductionScreen> {
   }
 }
 
-/// ✅ данные одной страницы (чтобы не городить 3 разных виджета)
+/// ✅ "Модель" данных одной страницы онбординга.
+/// Чтобы не дублировать кучу параметров, мы описываем их один раз в этом классе,
+/// а потом создаём несколько экземпляров (_pages).
 class _IntroData {
+  // Путь до картинки в assets.
   final String imageAsset;
+
+  // Заголовок страницы.
   final String title;
+
+  // Описание/подзаголовок.
   final String subtitle;
   const _IntroData({
     required this.imageAsset,
@@ -200,11 +243,11 @@ class _IntroData {
   });
 }
 
-/// ✅ индикатор “точки” (своими руками, без TabController)
+/// ✅ Индикатор “точки” (делаем сами, без TabController).
 /// МЕХАНИЗМ:
-/// - count = сколько страниц
-/// - index = какая активная
-/// - рисуем Row кружков, активный делаем шире/ярче
+/// - count  = сколько всего страниц
+/// - index  = какая страница активна сейчас
+/// - рисуем Row кружков/палочек, активный делаем шире и ярче
 class _DotsIndicator extends StatelessWidget {
   const _DotsIndicator({
     required this.count,
@@ -212,8 +255,13 @@ class _DotsIndicator extends StatelessWidget {
     this.onDotTap,
   });
 
+  // Сколько всего точек рисовать.
   final int count;
+
+  // Текущая активная точка (по индексу страницы).
   final int index;
+
+  // Коллбек при нажатии на точку (может быть null, тогда точки не кликабельны).
   final void Function(int i)? onDotTap;
 
   @override
@@ -221,16 +269,20 @@ class _DotsIndicator extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: List.generate(count, (i) {
+        // active = true, если эта точка соответствует текущей странице.
         final bool active = i == index;
 
         return GestureDetector(
+          // Если onDotTap == null — кликов нет, иначе вызываем переданный коллбек.
           onTap: onDotTap == null ? null : () => onDotTap!(i),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 180),
             margin: const EdgeInsets.symmetric(horizontal: 4),
             height: 8,
+            // Для активной точки делаем ширину больше (получается "палочка").
             width: active ? 22 : 8, // ✅ активная “палочка”, неактивная “точка”
             decoration: BoxDecoration(
+              // Активная точка — синяя, остальные полупрозрачные.
               color: active ? const Color(0xFF0066FF) : Colors.white24,
               borderRadius: BorderRadius.circular(99),
             ),
