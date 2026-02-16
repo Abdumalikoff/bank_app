@@ -22,4 +22,5 @@ Educational pet project: a banking app in Flutter.
   <img src="docs/screenshots/main.png" width="240" />
   <img src="docs/screenshots/myCards.png" width="240" />
   <img src="docs/screenshots/addCard.png" width="240" />
+  <img src="docs/screenshots/cardBrand.png" width="240" />
 </p>
