@@ -1,10 +1,12 @@
+import 'package:bank_app/main_screen/card_widget.dart';
 import 'package:bank_app/main_screen/home_widget.dart';
+import 'package:bank_app/main_screen/ui/cards_app_bar.dart';
+import 'package:bank_app/main_screen/ui/home_app_bar.dart';
+import 'package:bank_app/main_screen/ui/settings_app_bar.dart';
+import 'package:bank_app/main_screen/ui/stats_app_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-// Главный экран приложения с нижней навигацией (bottom navigation bar).
-// Здесь мы показываем 4 "страницы" (Home, My Cards, Statistics, Settings)
-// и даём пользователю переключаться между ними через NavigationBar.
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
 
@@ -13,22 +15,32 @@ class MainScreen extends StatefulWidget {
 }
 
 class _MainScreenState extends State<MainScreen> {
-  // Текущий выбранный таб (индекс страницы).
   int _index = 0;
-
-  // Контроллер для PageView — управляет, какая страница сейчас показана.
   late final PageController _controller = PageController();
 
   @override
   void dispose() {
-    // Не забываем очищать контроллер, когда виджет уничтожается.
     _controller.dispose();
     super.dispose();
   }
 
-  // Обработчик нажатия на пункт нижнего меню.
+  PreferredSizeWidget? _appBarFor(int tabIndex) {
+    switch (tabIndex) {
+      case 0:
+        return const HomeAppBar();
+      case 1:
+        // если CardsAppBar принимает VoidCallback:
+        return CardsAppBar(onAddPressed: () => openAddCardSheet());
+      case 2:
+        return const StatsAppBar();
+      case 3:
+        return const SettingsAppBar();
+      default:
+        return null;
+    }
+  }
+
   void _onItemTapped(int i) {
-    // обновляем индекс + анимируем страницу
     setState(() => _index = i);
     _controller.animateToPage(
       i,
@@ -37,40 +49,47 @@ class _MainScreenState extends State<MainScreen> {
     );
   }
 
+  Future<void> openAddCardSheet() async {
+    final result = await showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: const Color(0xFF161622),
+      builder: (_) => const AddCardSheet(),
+    );
+
+    // TODO: если result != null -> сохранить карту/обновить список
+    // print(result);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFF161622),
-      // PageView — перелистываемый "контейнер" для страниц,
-      // связан с тем же индексом, что и нижняя панель.
+
+      // Важно: НЕ фиксируем высоту, чтобы HomeAppBar (72) не обрезался
+      appBar: _appBarFor(_index),
+
       body: PageView(
         controller: _controller,
-        // Когда пользователь листает пальцем, мы обновляем _index,
-        // чтобы подсветка в нижнем меню соответствовала текущей странице.
         onPageChanged: (i) => setState(() => _index = i),
-        children: [
-          // Пока что вместо реальных экранов — просто текст-заглушки.
+        children: const [
           HomeWidget(),
-          const Center(
-            child: Text('My Cards', style: TextStyle(color: Colors.white)),
-          ),
-          const Center(
+          MyCardWidget(),
+          Center(
             child: Text('Statistics', style: TextStyle(color: Colors.white)),
           ),
-          const Center(
+          Center(
             child: Text('Settings', style: TextStyle(color: Colors.white)),
           ),
         ],
       ),
-      // Оформление нижней панели навигации.
+
       bottomNavigationBar: NavigationBarTheme(
         data: NavigationBarThemeData(
           height: 92,
           backgroundColor: const Color(0xFF27273A),
           indicatorColor: Colors.transparent,
           labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-
-          // Настройка стиля иконок (цвет и размер, зависят от selected/не selected).
           iconTheme: WidgetStateProperty.resolveWith<IconThemeData>((states) {
             final selected = states.contains(WidgetState.selected);
             return IconThemeData(
@@ -80,8 +99,6 @@ class _MainScreenState extends State<MainScreen> {
                   : const Color(0xFF8B8B94),
             );
           }),
-
-          // Настройка стиля подписей под иконками.
           labelTextStyle: WidgetStateProperty.resolveWith<TextStyle>((states) {
             final selected = states.contains(WidgetState.selected);
             return TextStyle(
@@ -94,15 +111,11 @@ class _MainScreenState extends State<MainScreen> {
           }),
         ),
         child: NavigationBar(
-          // Сообщаем, какой пункт сейчас выбран.
           selectedIndex: _index,
-          // При выборе пункта вызываем наш обработчик.
           onDestinationSelected: _onItemTapped,
           destinations: [
-            // Каждый NavigationDestination — это одна кнопка в нижнем меню.
             NavigationDestination(
               label: 'Home',
-              // Обычная (невыбранная) иконка.
               icon: SvgPicture.asset(
                 'images/icons/home.svg',
                 width: 26,
@@ -112,7 +125,6 @@ class _MainScreenState extends State<MainScreen> {
                   BlendMode.srcIn,
                 ),
               ),
-              // Иконка, когда пункт выбран.
               selectedIcon: SvgPicture.asset(
                 'images/icons/home.svg',
                 width: 26,

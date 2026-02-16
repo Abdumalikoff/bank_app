@@ -7,41 +7,14 @@ class HomeWidget extends StatelessWidget {
 
   static const double _radius = 24;
 
-  TextStyle get _numberStyle => const TextStyle(
-    fontSize: 26,
-    fontWeight: FontWeight.w600,
-    color: Colors.white,
-    letterSpacing: 1.6,
-    fontFeatures: [FontFeature.tabularFigures()],
-  );
-
-  TextStyle get _nameStyle => TextStyle(
-    fontSize: 15,
-    color: Colors.white.withOpacity(0.90),
-    fontWeight: FontWeight.w500,
-  );
-
-  TextStyle get _labelStyle => TextStyle(
-    fontSize: 12,
-    color: Colors.white.withOpacity(0.55),
-    fontWeight: FontWeight.w500,
-    letterSpacing: 0.2,
-  );
-
-  TextStyle get _valueStyle => const TextStyle(
-    fontSize: 15,
-    color: Colors.white,
-    fontWeight: FontWeight.w500,
-    fontFeatures: [FontFeature.tabularFigures()],
-  );
-
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.all(10),
       child: ListView(
         children: [
-          _GlassCard(),
+          SizedBox(height: 30),
+          GlassCard(),
           SizedBox(height: 30),
           ActionsWidget(),
           SizedBox(height: 30),
@@ -96,8 +69,8 @@ class HomeWidget extends StatelessWidget {
   }
 }
 
-class _GlassCard extends StatelessWidget {
-  const _GlassCard();
+class GlassCard extends StatelessWidget {
+  const GlassCard();
 
   static const double radius = HomeWidget._radius;
 

@@ -1,5 +1,6 @@
 import 'package:bank_app/introduction/introduction_screen.dart';
 import 'package:bank_app/login/login_screen.dart';
+import 'package:bank_app/main_screen/main_screen.dart';
 import 'package:flutter/material.dart';
 
 // Этот файл — входная точка приложения.
@@ -25,6 +26,7 @@ class MyApp extends StatelessWidget {
       routes: {
         // '/' — стартовый маршрут (первый экран, который увидит пользователь).
         '/': (context) => const IntroductionScreen(),
+        // '/': (context) => const MainScreen(),
         // 'login' — маршрут для экрана регистрации/логина.
         'login': (context) => const LoginScreenWidget(),
       },

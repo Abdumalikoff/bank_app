@@ -80,6 +80,13 @@ flutter:
     - images/icons/apple.svg
     - images/icons/master.svg
     - images/icons/transfer.svg
+    - images/icons/search.svg
+    - images/icons/bell.svg
+    - images/icons/back.svg
+    - images/icons/plus.svg
+    - images/icons/logout.svg
+    - images/icons/visa.svg
+    - images/icons/uzcard.svg
     
   #   - images/a_dot_ham.jpeg
 
