@@ -1,9 +1,12 @@
 import 'dart:ui';
+import 'package:bank_app/main_screen/card_widget.dart';
+import 'package:bank_app/main_screen/model/bank_card_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 class HomeWidget extends StatelessWidget {
-  const HomeWidget({super.key});
+  const HomeWidget({super.key, required this.card});
+  final BankCardModel? card;
 
   static const double _radius = 24;
 
@@ -13,9 +16,11 @@ class HomeWidget extends StatelessWidget {
       padding: const EdgeInsets.all(10),
       child: ListView(
         children: [
-          SizedBox(height: 30),
-          GlassCard(),
-          SizedBox(height: 30),
+          const SizedBox(height: 30),
+          if (card != null) ...[
+            GlassCard(card: card!),
+            const SizedBox(height: 30),
+          ],
           ActionsWidget(),
           SizedBox(height: 30),
           Row(
@@ -70,9 +75,24 @@ class HomeWidget extends StatelessWidget {
 }
 
 class GlassCard extends StatelessWidget {
-  const GlassCard();
+  GlassCard({super.key, required this.card});
+  final BankCardModel card;
 
   static const double radius = HomeWidget._radius;
+
+  String formatNumber(String input) {
+    final digits = input.replaceAll(RegExp(r'\D'), ''); // оставили только цифры
+    final buf = StringBuffer();
+
+    for (int i = 0; i < digits.length; i++) {
+      buf.write(digits[i]);
+      final isGroupEnd = (i + 1) % 4 == 0;
+      final isNotLast = i + 1 != digits.length;
+      if (isGroupEnd && isNotLast) buf.write(' ');
+    }
+
+    return buf.toString();
+  }
 
   TextStyle get numberStyle => const TextStyle(
     fontSize: 26,
@@ -101,6 +121,16 @@ class GlassCard extends StatelessWidget {
     fontWeight: FontWeight.w500,
     fontFeatures: [FontFeature.tabularFigures()],
   );
+  String brandName(CardBrand b) {
+    switch (b) {
+      case CardBrand.visa:
+        return '';
+      case CardBrand.uzcard:
+        return 'Uzcard';
+      case CardBrand.mastercard:
+        return 'Mastercard';
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -213,18 +243,18 @@ class GlassCard extends StatelessWidget {
                     // номер карты: фиксированный gap (выглядит “дороже”, чем spaceEvenly)
                     Row(
                       children: [
-                        Text('4562', style: numberStyle),
-                        const SizedBox(width: 18),
-                        Text('1122', style: numberStyle),
-                        const SizedBox(width: 18),
-                        Text('4595', style: numberStyle),
-                        const SizedBox(width: 18),
-                        Text('7852', style: numberStyle),
+                        Text(formatNumber(card.cardNumber), style: numberStyle),
+                        // const SizedBox(width: 18),
+                        // Text('1122', style: numberStyle),
+                        // const SizedBox(width: 18),
+                        // Text('4595', style: numberStyle),
+                        // const SizedBox(width: 18),
+                        // Text('7852', style: numberStyle),
                       ],
                     ),
 
                     const SizedBox(height: 18),
-                    Text('abdumalikov behzod', style: nameStyle),
+                    Text(card.cardName, style: nameStyle),
                     const SizedBox(height: 14),
 
                     Row(
@@ -235,7 +265,7 @@ class GlassCard extends StatelessWidget {
                           children: [
                             Text('Expire Date', style: labelStyle),
                             const SizedBox(height: 6),
-                            Text('10/23', style: valueStyle),
+                            Text(card.date, style: valueStyle),
                           ],
                         ),
                         const SizedBox(width: 26),
@@ -245,18 +275,18 @@ class GlassCard extends StatelessWidget {
                           children: [
                             Text('CVV', style: labelStyle),
                             const SizedBox(height: 6),
-                            Text('1234', style: valueStyle),
+                            Text(card.cardCVV, style: valueStyle),
                           ],
                         ),
                         const Spacer(),
                         SvgPicture.asset(
-                          'images/icons/master.svg',
+                          brandAsset(card.cardBrand),
                           width: 22,
                           height: 22,
                         ),
                         const SizedBox(width: 8),
                         Text(
-                          'Mastercard',
+                          brandName(card.cardBrand),
                           style: TextStyle(
                             fontSize: 14,
                             color: Colors.white.withOpacity(0.85),

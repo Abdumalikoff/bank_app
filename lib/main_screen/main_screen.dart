@@ -1,5 +1,8 @@
 import 'package:bank_app/main_screen/card_widget.dart';
 import 'package:bank_app/main_screen/home_widget.dart';
+import 'package:bank_app/main_screen/model/bank_card_model.dart';
+import 'package:bank_app/main_screen/settings_widget.dart';
+import 'package:bank_app/main_screen/statistic_widget.dart';
 import 'package:bank_app/main_screen/ui/cards_app_bar.dart';
 import 'package:bank_app/main_screen/ui/home_app_bar.dart';
 import 'package:bank_app/main_screen/ui/settings_app_bar.dart';
@@ -17,6 +20,7 @@ class MainScreen extends StatefulWidget {
 class _MainScreenState extends State<MainScreen> {
   int _index = 0;
   late final PageController _controller = PageController();
+  BankCardModel? lastCard;
 
   @override
   void dispose() {
@@ -50,12 +54,15 @@ class _MainScreenState extends State<MainScreen> {
   }
 
   Future<void> openAddCardSheet() async {
-    final result = await showModalBottomSheet(
+    final BankCardModel? result = await showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: const Color(0xFF161622),
       builder: (_) => const AddCardSheet(),
     );
+    if (result != null) {
+      setState(() => lastCard = result);
+    }
 
     // TODO: если result != null -> сохранить карту/обновить список
     // print(result);
@@ -72,15 +79,11 @@ class _MainScreenState extends State<MainScreen> {
       body: PageView(
         controller: _controller,
         onPageChanged: (i) => setState(() => _index = i),
-        children: const [
-          HomeWidget(),
-          MyCardWidget(),
-          Center(
-            child: Text('Statistics', style: TextStyle(color: Colors.white)),
-          ),
-          Center(
-            child: Text('Settings', style: TextStyle(color: Colors.white)),
-          ),
+        children: [
+          HomeWidget(card: lastCard),
+          MyCardWidget(card: lastCard),
+          StatisticWidget(),
+          SettingsWidget(),
         ],
       ),
 
